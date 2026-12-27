@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#faf8f3">
+<title>Wakeplot · Stellar Testnet indexer replay</title>
+<link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.mjs"></script>
+</head>
+<body>
+<header>
+  <a class="wordmark" href="./" aria-label="Wakeplot, reset replay"><img src="assets/mark.svg" alt="">Wakeplot</a>
+  <div class="source"><strong>Stellar Testnet</strong><span id="stamp">Loading snapshot…</span></div>
+  <div class="actions">
+    <button id="restore" hidden>Snapshot</button>
+    <button id="latest"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 10A9 9 0 1 0 20 17M21 4v6h-6"/></svg><span>Load latest</span></button>
+  </div>
+</header>
+<main>
+  <div id="message" role="status"></div>
+  <section class="intro">
+    <h1>Indexer replay</h1>
+    <p>See how much work carries into the next ledger.</p>
+    <button id="export" aria-label="Export CSV"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v18m-8-8 8 8 8-8"/></svg><span><span>Export </span>CSV</span></button>
+  </section>
+  <section id="graph" aria-label="Selected replay">
+    <div class="legend">
+      <span>Incoming ops</span><span>Backlog</span><b>100 ledgers</b>
+      <button id="info" aria-label="Explain the chart"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M11 11h1v5m-1 0h2m-1-9v.3"/></svg></button>
+    </div>
+    <div id="plot" role="slider" tabindex="0" aria-label="Inspect ledger in replay" aria-valuemin="1" aria-valuemax="100" aria-valuenow="1" aria-describedby="hint">
+      <svg id="chart" aria-hidden="true"></svg>
+    </div>
+    <span id="hint" class="sr">Select a ledger with the left and right arrow keys. Home and End select the first and last ledger. A full table is in How it works.</span>
+    <div class="inspector">
+      <div class="stepper">
+        <button id="prev" aria-label="Previous ledger"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12H3m8-8-8 8 8 8"/></svg></button>
+        <strong id="which"></strong>
+        <button id="next" aria-label="Next ledger"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h18m-8 8 8-8-8-8"/></svg></button>
+      </div>
+      <div class="proof">
+        <time id="when"></time>
+        <button id="check" class="link">Check receipts <span aria-hidden="true">↗</span></button>
+      </div>
+      <div class="counts"><span id="incoming"></span><span id="done"></span><strong id="backlog"></strong></div>
+    </div>
+  </section>
+  <section class="controls" aria-label="Simulation and results">
+    <div class="worker">
+      <label for="speed">Processing rate</label>
+      <input id="speed" type="range" min="1" max="30" step="1" value="10">
+      <div class="adjust">
+        <output id="rate" for="speed">10 ops/s</output>
+        <button id="minus" aria-label="Decrease processing rate"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
+        <button id="plus" aria-label="Increase processing rate"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></button>
+      </div>
+    </div>
+    <div class="result"><strong id="late"></strong>Intervals behind</div>
+    <button class="result" id="findPeak" title="Inspect the largest backlog or, if clear, the busiest ledger"><strong id="peak"></strong>Peak backlog</button>
+  </section>
+  <div class="bottom">
+    <div class="try"><button id="suggest" class="link"></button><span id="advice"></span></div>
+    <button id="help">How it works <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m8 4 8 8-8 8"/></svg></button>
+  </div>
+  <noscript>This interactive replay needs JavaScript.</noscript>
+</main>
+<dialog id="detail" aria-labelledby="detailTitle">
+  <div class="heading"><h2 id="detailTitle">Testnet receipts</h2><form method="dialog"><button aria-label="Close receipts">✕</button></form></div>
+  <p id="equation"></p>
+  <div class="sourceLine"><a id="ledgerUrl" target="_blank" rel="noopener noreferrer"></a><button id="recheck">Read Horizon</button></div>
+  <p id="verified" role="status"></p>
+  <div id="tableWrap" class="table" tabindex="0" role="region" aria-label="Receipt details">
+    <table><thead><tr><th>Transaction ↗</th><th>Ops</th><th>Queue slot</th><th>Finish</th></tr></thead><tbody id="records"></tbody></table>
+  </div>
+  <p class="note">These public transactions belong to other Testnet users. Wakeplot only reads them. Finish times are simulated from ledger close, in Horizon order after previously queued work.</p>
+</dialog>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <div class="heading"><h2 id="guideTitle">How it works</h2><form method="dialog"><button aria-label="Close guide">✕</button></form></div>
+  <p id="range"></p>
+  <p>Each blue bar counts operations applied in one ledger. Orange shows how many are still queued just before the next close. Each step is one ledger. Select a bar or use the arrow keys to inspect it. Select Peak backlog to jump to the largest queue.</p>
+  <p>The worker starts empty. Each close adds its batch, and the worker processes a fixed number of operations per second until the next close. Idle capacity expires. The suggested rate is the smallest positive whole number that clears each batch in this window.</p>
+  <p id="example"></p>
+  <p>Timing assumes identical work per operation with no network delays. This is a simulation, not a measurement of your server. Load latest reads 101 public closes from <a href="https://developers.stellar.org/docs/data/apis/horizon/api-reference/list-all-ledgers" target="_blank" rel="noopener noreferrer">Stellar Horizon</a>. The last close marks the end of the final interval. Saved receipts cover the first, busiest and peak ledgers at 10 ops/s. Other checks need internet access. Testnet can reset.</p>
+  <details><summary>Show all 100 intervals</summary><div class="table" tabindex="0" role="region" aria-label="All replay intervals">
+    <table><thead><tr><th>Ledger</th><th>UTC</th><th>In</th><th>Done</th><th>Queued</th></tr></thead><tbody id="all"></tbody></table>
+  </div></details>
+</dialog>
+</body>
+</html>
