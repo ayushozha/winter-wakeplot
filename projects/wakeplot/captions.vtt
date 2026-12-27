@@ -1,0 +1,31 @@
+WEBVTT
+
+00:00:00.300 --> 00:00:03.800
+An empty queue can hide a very busy minute.
+
+00:00:04.100 --> 00:00:07.800
+Wakeplot replays a hundred ledgers from Stellar Testnet.
+
+00:00:08.000 --> 00:00:11.800
+At ten operations a second, the worker eventually catches up.
+
+00:00:12.000 --> 00:00:15.800
+But here, a hundred and thirty-eight operations were still waiting.
+
+00:00:16.100 --> 00:00:19.000
+Go back two ledgers. Look at that spike.
+
+00:00:19.400 --> 00:00:22.500
+Read the receipts directly from Horizon.
+
+00:00:22.900 --> 00:00:27.700
+One transaction accounts for sixty-two of the hundred and twenty-four operations.
+
+00:00:28.100 --> 00:00:30.700
+Now run that same window faster.
+
+00:00:31.100 --> 00:00:35.600
+At twenty-five a second, every batch clears before the next close.
+
+00:00:36.000 --> 00:00:40.200
+Export the trace, or try the latest hundred ledgers.

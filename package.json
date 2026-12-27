@@ -1,0 +1,17 @@
+{
+  "name": "winter-wakeplot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Replay 100 Stellar Testnet ledger closes. Change an indexer’s speed, trace unfinished operations to their public receipts and export the queue.",
+  "homepage": "https://winterlabs.srv1165436.hstgr.cloud/wakeplot/",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node --test projects/wakeplot/replay.test.mjs",
+    "start": "python -m http.server 8090 --bind 127.0.0.1 --directory dist",
+    "e2e": "python test/flows.py wakeplot"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
